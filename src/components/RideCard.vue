@@ -1,8 +1,11 @@
 <template>
-  <article class="ride-card">
+  <article class="ride-card" :class="{ 'ride-card--expired': isExpired }">
     <div class="ride-card__top">
       <div>
-        <span class="status" :data-status="ride.status">{{ ride.status }}</span>
+        <div class="status-row">
+          <span class="status" :data-status="ride.status">{{ ride.status }}</span>
+          <span v-if="isExpired" class="expired-badge">已过期</span>
+        </div>
         <h3>{{ ride.origin }} → {{ ride.destination }}</h3>
       </div>
       <div class="seat-pill">{{ seatLabel }}</div>
@@ -35,7 +38,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { formatDateTime } from '../utils/date';
+import { formatDateTime, isPastDeparture } from '../utils/date';
 
 const props = defineProps({
   ride: {
@@ -55,4 +58,6 @@ const seatLabel = computed(() => (
     ? `余 ${props.ride.seatCount} 座`
     : `需 ${props.ride.seatCount} 座`
 ));
+
+const isExpired = computed(() => isPastDeparture(props.ride.departureTime));
 </script>

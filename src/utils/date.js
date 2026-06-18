@@ -36,3 +36,22 @@ export function isSameDate(value, dateValue) {
 
   return localDate === dateValue;
 }
+
+export function isPastDeparture(departureTime) {
+  if (!departureTime) return false;
+
+  const departure = new Date(departureTime);
+  if (Number.isNaN(departure.getTime())) return false;
+
+  return departure.getTime() < Date.now();
+}
+
+export function isExpiredOver48Hours(departureTime) {
+  if (!departureTime) return false;
+
+  const departure = new Date(departureTime);
+  if (Number.isNaN(departure.getTime())) return false;
+
+  const fortyEightHoursAgo = Date.now() - 48 * 60 * 60 * 1000;
+  return departure.getTime() < fortyEightHoursAgo;
+}

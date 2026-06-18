@@ -21,6 +21,7 @@
 
 <script setup>
 import { computed } from 'vue';
+import { isExpiredOver48Hours } from '../utils/date';
 
 const props = defineProps({
   rides: {
@@ -29,12 +30,16 @@ const props = defineProps({
   },
 });
 
+const isStaleRecruiting = (ride) => (
+  ride.status === '招募中' && isExpiredOver48Hours(ride.departureTime)
+);
+
 const stats = computed(() => ({
   total: props.rides.length,
-  recruiting: props.rides.filter((ride) => ride.status === '招募中').length,
+  recruiting: props.rides.filter((ride) => ride.status === '招募中' && !isStaleRecruiting(ride)).length,
   completed: props.rides.filter((ride) => ['已出发', '已完成'].includes(ride.status)).length,
   availableSeats: props.rides
-    .filter((ride) => ride.status === '招募中' && ride.seatMode === 'available')
+    .filter((ride) => ride.status === '招募中' && ride.seatMode === 'available' && !isStaleRecruiting(ride))
     .reduce((sum, ride) => sum + Number(ride.seatCount), 0),
 }));
 </script>

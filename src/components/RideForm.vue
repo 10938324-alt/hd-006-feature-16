@@ -25,9 +25,10 @@
         <span>目的地</span>
         <input v-model="form.destination" required placeholder="如 苏州奥体中心" />
       </label>
-      <label>
+      <label class="form-grid__full-width">
         <span>出发时间</span>
         <input v-model="form.departureTime" required type="datetime-local" />
+        <p v-if="departureTimeError" class="form-error">{{ departureTimeError }}</p>
       </label>
       <label>
         <span>{{ form.seatMode === 'available' ? '可载人数' : '需乘车人数' }}</span>
@@ -95,7 +96,7 @@
 <script setup>
 import { reactive, ref } from 'vue';
 import { eventTags } from '../services/seedData';
-import { toDateTimeLocalValue } from '../utils/date';
+import { toDateTimeLocalValue, isPastDeparture } from '../utils/date';
 
 const emit = defineEmits(['submit']);
 
@@ -121,6 +122,7 @@ const initialForm = () => ({
 
 const form = reactive(initialForm());
 const stopsInput = ref('');
+const departureTimeError = ref('');
 
 function toggleTag(tag) {
   if (form.tags.includes(tag)) {
@@ -136,10 +138,27 @@ function toggleTag(tag) {
 function resetForm() {
   Object.assign(form, initialForm());
   stopsInput.value = '';
+  departureTimeError.value = '';
+}
+
+function validateDepartureTime() {
+  if (!form.departureTime) {
+    departureTimeError.value = '请选择出发时间';
+    return false;
+  }
+
+  if (isPastDeparture(form.departureTime)) {
+    departureTimeError.value = '出发时间不能早于当前时间，请重新选择';
+    return false;
+  }
+
+  departureTimeError.value = '';
+  return true;
 }
 
 function submitRide() {
   if (!form.tags.length) return;
+  if (!validateDepartureTime()) return;
 
   emit('submit', {
     ...form,
